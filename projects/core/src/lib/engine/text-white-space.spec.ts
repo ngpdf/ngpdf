@@ -94,6 +94,24 @@ describe('white-space', () => {
     expect(texts('ab  \ncd', 'pre-wrap')).toEqual(['ab', 'cd']);
   });
 
+  it('checks no-wrap flags a linear number of times for a long pre-wrap word', () => {
+    const word = 'a'.repeat(100_000);
+    let noWrapChecks = 0;
+    const block = layoutRanges(
+      [{ text: word, style: styled('pre-wrap') }],
+      styled('pre-wrap'),
+      500,
+      metrics,
+      undefined,
+      undefined,
+      { onNoWrapCheck: () => noWrapChecks++ },
+    );
+
+    expect(block.lines.length).toBeGreaterThan(1);
+    expect(noWrapChecks).toBeGreaterThanOrEqual(word.length);
+    expect(noWrapChecks).toBeLessThanOrEqual(word.length * 4);
+  });
+
   it('moves a tab to the next stop, every 8 spaces from the line start', () => {
     const at = (text: string) => lay(text, 'pre').lines[0]?.runs.map((run) => [run.text, run.x]);
     expect(at('a\tb')).toEqual([
