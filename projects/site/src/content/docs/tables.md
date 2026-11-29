@@ -137,6 +137,8 @@ Current limits of header repetition:
 - A header that can't go on a page with the table's first row (that row fits a page only without the header and can't split below it) is not repeated: its rows are laid out once, as ordinary rows, and the table runs on without a header. It warns in development mode.
 - On a later page whose first row fits only without the header and can't split below it (it has `break-inside: avoid`, its cells hold nothing that can break, or a piece of it can't fit under the header), that row is placed without it, and the header is not repeated on that page. It warns in development mode.
 - A table made only of header rows has nothing to repeat over, so its rows are ordinary rows.
+- A `pdf-note` or an absolutely positioned element in the body is not in the flow. If the body contains only these children, the header is drawn once, as for a table made only of header rows.
+- Any other direct in-flow child, including a `pdf-text` or `pdf-view`, is body content and causes the header to repeat on the pages it occupies. It is laid out as ordinary content, not as a row of cells; use `pdf-row` with `pdf-cell` for tabular data.
 - `break-before: page` on a header row or on an element inside it starts a new sheet before the table's first row, where the header is first drawn. It does not break again where the header repeats.
 - A repeated header ignores `break-after`, because it is always drawn with the row under it.
 - A header row ignores its own `min-presence-ahead`. On a body row (or a cell in it) it moves the row to the next sheet, under the repeated header, when too little space is left below it.
