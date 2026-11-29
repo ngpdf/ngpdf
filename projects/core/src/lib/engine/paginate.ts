@@ -1852,8 +1852,10 @@ export function paginatePage(
     }
     // A row taller than a page below its header splits, when its cells can break.
     const below = unit.header ? unit.header.height + unit.header.gap : 0;
+    const openingSpace = unit.top - (opensAt.get(index) ?? unit.top);
+    const closingSpace = trailOf(index, unit);
     let cells =
-      unit.splits && unit.box.h > contentHeight - below + slack
+      unit.splits && unit.box.h + openingSpace + closingSpace > contentHeight - below + slack
         ? splitCells(unit.box, contentHeight)
         : null;
     // One that fits a page without its header but has a piece too tall for the room below it goes
