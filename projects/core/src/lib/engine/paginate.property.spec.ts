@@ -194,6 +194,53 @@ describe('paginatePage properties', () => {
       { numRuns: 60 },
     );
   });
+  it('splits a nested row view when its wrapper insets make it taller than a page', () => {
+    const children = [
+      [0, 6, false],
+      [145, 19, false],
+    ] as const;
+    const contents = children.map(([count], c) =>
+      Array.from({ length: count }, (_, i) => `c${String(c)}w${String(i)}`).join(' '),
+    );
+    const share = { 'flex-grow': '1', 'flex-basis': '0' };
+    const texts = children.map(([, size], c) => {
+      const style = { ...share, 'font-size': String(size), 'line-height': '1' };
+      return adopt(el('pdf-text', style), [createNode('text', '', contents[c])]);
+    });
+    const view = adopt(el('pdf-view', { 'flex-direction': 'row' }), texts);
+    const content = adopt(el('pdf-view', { padding: '4' }), [view]);
+    const page = adopt(el('pdf-page', { padding: '36' }, { size: 'A4' }), [
+      el('pdf-view', { height: '0' }),
+      content,
+      el('pdf-page-number', { height: '9' }),
+    ]);
+    const warnings: string[] = [];
+    const pages = paginatePage(page, resolveStyles(page), {
+      yoga,
+      metrics: writer,
+      images: new Map(),
+      warn: (message) => warnings.push(message),
+    });
+    expect(warnings).toEqual([]);
+    expect(pages.length).toBeGreaterThan(1);
+
+    const drawn = texts.map((): string[] => []);
+    const walk = (box: Box): void => {
+      const index = texts.indexOf(box.node);
+      if (index >= 0) drawn[index]!.push(...(box.text?.lines ?? []).map((line) => line.text));
+      box.children.forEach(walk);
+    };
+    for (const laid of pages) {
+      for (const placed of laid.placed) {
+        walk(placed.box);
+        expect(placed.y + placed.box.h).toBeLessThanOrEqual(CONTENT_BOTTOM + 1e-6);
+      }
+    }
+    drawn.forEach((lines, c) => {
+      expect(lines.join(' ')).toBe(contents[c]);
+    });
+  });
+
   it('draws every line of a split row view once, in order, above the content bottom', () => {
     fc.assert(
       fc.property(
