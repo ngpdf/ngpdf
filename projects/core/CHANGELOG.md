@@ -1,5 +1,13 @@
 # @ngpdf/core
 
+## 1.0.2
+
+### Patch Changes
+
+- [#352](https://github.com/ngpdf/ngpdf/pull/352) [`eeabe15`](https://github.com/ngpdf/ngpdf/commit/eeabe15385cf961183861329720e9ec0626146ad) Thanks [@Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan)! - Keep long unbroken text under `pre-wrap` on a linear layout path.
+
+- [#353](https://github.com/ngpdf/ngpdf/pull/353) [`15f3143`](https://github.com/ngpdf/ngpdf/commit/15f3143fedd40fa852e95eba695b0a1f6770b029) Thanks [@Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan)! - Keep table headers visible when the body contains only non-flow children.
+
 ## 1.0.1
 
 ### Patch Changes
